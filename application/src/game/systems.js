@@ -46,50 +46,58 @@ const Physics = (entities, { time, dispatch }) => {
   return entities;
 };
 
-// 3) SPAWNER — periodically inject a wave of traffic. Always leaves at least one
-// lane open so every wave is passable; difficulty tightens the gap over time.
-const Spawner = (entities, { time }) => {
+// 3) SPAWNER — inject traffic one row at a time. Spacing is measured in pixels
+// (not time) so on-screen density stays constant at any speed. Every row leaves
+// the `corridor` lane open, and the corridor only ever shifts by one lane per
+// row — so a safe, reachable path always exists. This is what makes the game
+// fair: there is never an unavoidable wall.
+const Spawner = (entities) => {
   const p = entities.physics;
   if (p.dead) return entities;
 
-  p.spawnTimer -= time.delta || 16;
-  if (p.spawnTimer > 0) return entities;
+  // Difficulty 0..1 over the first two minutes; tightens the row gap.
+  const d = Math.min(1, p.elapsed / 120000);
+  const gapPx =
+    LAYOUT.carHeight * (CONFIG.gapCarsEasy - (CONFIG.gapCarsEasy - CONFIG.gapCarsHard) * d);
 
-  const interval = Math.max(
-    CONFIG.spawnMin,
-    CONFIG.spawnBase - p.elapsed * CONFIG.spawnDecay,
-  );
-  p.spawnTimer = interval;
-
-  const warming = p.elapsed < CONFIG.warmupMs;
-  const y = -LAYOUT.carHeight - Math.random() * 50;
-
-  // How many lanes to leave open this wave (more open lanes = easier).
-  const difficulty = Math.min(1, p.elapsed / 120000);
-  let openLanes;
-  if (warming) openLanes = LANES - 1; // single car during warmup
-  else if (Math.random() < 0.45 + difficulty * 0.25) openLanes = difficulty > 0.6 ? 1 : 2;
-  else openLanes = LANES - 1;
-
-  // Pick which lanes stay open.
-  const lanes = [...Array(LANES).keys()];
-  for (let i = lanes.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [lanes[i], lanes[j]] = [lanes[j], lanes[i]];
+  // Only spawn once the previous (top-most) row has descended a full gap.
+  let topY = Infinity;
+  const keys = Object.keys(entities);
+  for (let i = 0; i < keys.length; i++) {
+    const e = entities[keys[i]];
+    if (e && e.kind === 'traffic' && e.y < topY) topY = e.y;
   }
-  const open = new Set(lanes.slice(0, openLanes));
+  if (topY !== Infinity && topY < gapPx - LAYOUT.carHeight) return entities;
 
-  for (let lane = 0; lane < LANES; lane++) {
-    if (open.has(lane)) continue;
-    const speedFactor = 0.5 + Math.random() * 0.32; // 0.5..0.82 of world speed
-    const car = makeTrafficCar(lane, y, speedFactor);
+  // Shift the guaranteed corridor by at most one lane so it stays reachable.
+  const corridor = clamp(p.corridor + (Math.floor(Math.random() * 3) - 1), 0, LANES - 1);
+  p.corridor = corridor;
+
+  // How many of the remaining lanes to block (never the corridor).
+  let blocked;
+  if (p.elapsed < CONFIG.warmupMs) blocked = 1;
+  else if (d > 0.6) blocked = LANES - 1; // only the corridor is open late game
+  else blocked = 2;
+
+  // Shuffle the non-corridor lanes and block the first `blocked` of them.
+  const candidates = [];
+  for (let lane = 0; lane < LANES; lane++) if (lane !== corridor) candidates.push(lane);
+  for (let i = candidates.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+  }
+
+  const y = -LAYOUT.carHeight;
+  for (let k = 0; k < blocked && k < candidates.length; k++) {
+    const car = makeTrafficCar(candidates[k], y);
     entities[car.id] = car;
   }
   return entities;
 };
 
 // 4) MOVE TRAFFIC — scroll cars (and lane stripes) downward relative to the
-// player, recycle off-screen cars.
+// player, recycle off-screen cars. All traffic shares one descent speed, so
+// rows can never catch up to or overlap one another.
 const MoveTraffic = (entities, { time }) => {
   const p = entities.physics;
   if (p.dead) return entities;
@@ -98,12 +106,12 @@ const MoveTraffic = (entities, { time }) => {
   p.stripeOffset += p.speed * dt;
   if (entities.road) entities.road.offset = p.stripeOffset;
 
+  const down = p.speed * CONFIG.trafficRelSpeed * dt;
   const keys = Object.keys(entities);
   for (let i = 0; i < keys.length; i++) {
     const e = entities[keys[i]];
     if (!e || e.kind !== 'traffic') continue;
-    const rel = p.speed * (1 - e.speedFactor); // slower cars fall back faster
-    e.y += rel * dt;
+    e.y += down;
     if (e.y > LAYOUT.height + e.height) delete entities[keys[i]];
   }
   return entities;

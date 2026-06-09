@@ -1,35 +1,49 @@
 // Central color palette + sizing tokens for "Escape the Traffic".
-// Night-city neon aesthetic for an "awesome" arcade feel.
+// Clean, modern, flat "daylight" aesthetic — bright sky, crisp grey road,
+// bold high-contrast UI. Pure React Native styling, no image assets.
 export const COLORS = {
-  bgTop: '#0b1026',
-  bgMid: '#15163a',
-  bgBottom: '#1f1147',
-  road: '#222530',
-  roadDark: '#191b24',
-  roadEdge: '#e8e8ef',
-  laneMark: '#f4d35e',
-  shoulder: '#3a3d4a',
-  grass: '#0d2034',
-  player: '#3ddc84',
-  playerDark: '#179c5b',
-  glass: '#bfe9ff',
-  text: '#f5f7ff',
-  textDim: '#9aa3c7',
-  accent: '#ff5d73',
-  accent2: '#4dd0e1',
-  gold: '#ffd166',
-  panel: 'rgba(11,16,38,0.94)',
-  panelSoft: 'rgba(30,33,60,0.85)',
+  // Daytime sky background (top -> bottom).
+  bgTop: '#bfe1ff',
+  bgMid: '#dcefff',
+  bgBottom: '#f0f7ff',
+
+  // Road surface.
+  road: '#565c69',
+  roadDark: '#474c57',
+  roadEdge: '#ffffff',
+  laneMark: '#ffffff',
+  shoulder: '#cfd6e0',
+  grass: '#7fc97f',
+
+  // Player car — bold blue so it always pops against the grey road.
+  player: '#2f80ed',
+  playerDark: '#1b5fc0',
+  glass: '#cfe9ff',
+
+  // UI text (dark, for light surfaces).
+  text: '#16233f',
+  textDim: '#6b7a99',
+
+  accent: '#ff5b5b', // crash / danger red
+  accent2: '#2f80ed', // primary blue highlight
+  gold: '#f5a623',
+
+  // Light card / panel surfaces.
+  panel: 'rgba(255,255,255,0.97)',
+  panelSoft: '#eef3fb',
+
+  // Traffic palette — vivid, readable on grey, and deliberately NOT blue
+  // (so traffic is never confused with the player's car).
   trafficColors: [
-    '#ff5d73', '#4dd0e1', '#ffb703', '#b388ff',
-    '#ef476f', '#06d6a0', '#f78c6b', '#dfe3ef',
+    '#ff6b6b', '#ffb703', '#fb8500', '#c77dff',
+    '#ff5da2', '#06d6a0', '#e9edf5', '#3a3f4b',
   ],
 };
 
 export const SHADOW = {
-  shadowColor: '#000',
+  shadowColor: '#1b2a4a',
   shadowOffset: { width: 0, height: 6 },
-  shadowOpacity: 0.35,
-  shadowRadius: 10,
+  shadowOpacity: 0.18,
+  shadowRadius: 12,
   elevation: 8,
 };

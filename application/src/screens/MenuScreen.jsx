@@ -59,8 +59,6 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     letterSpacing: 4,
     marginTop: -6,
-    textShadowColor: COLORS.player,
-    textShadowRadius: 18,
   },
   tagline: {
     color: COLORS.textDim,

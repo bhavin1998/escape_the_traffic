@@ -1,6 +1,8 @@
-// View-based car sprite. Used for both the player and traffic.
+// View-based top-down car sprite, used for both the player and traffic.
 // The game engine positions it via absolute left/top each frame; the inner
-// detail Views (windows, lights, wheels) are static styling.
+// detail Views (roof, windows, lights, mirrors) are static styling.
+// Clean flat look: a rounded body, a subtly darker roof, glass strips for the
+// windshield/rear window, and a soft highlight for simple shading.
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { COLORS } from '../../theme';
@@ -17,10 +19,12 @@ function shade(hex, amount) {
 }
 
 function CarBase({ x, y, width, height, color, isPlayer }) {
-  const dark = shade(color, -0.28);
-  // Player faces "up" (lights at top); traffic faces "down" (lights at bottom,
-  // i.e. toward the player). We just flip the headlight strip accordingly.
-  const lightsTop = isPlayer;
+  const dark = shade(color, -0.22);
+  const roof = shade(color, -0.12);
+  // Player faces "up" (windshield toward top); traffic faces "down" (toward
+  // the player). `front` is the fraction-from-top where the front of the car is.
+  const frontTop = isPlayer;
+
   return (
     <View
       style={[
@@ -33,50 +37,39 @@ function CarBase({ x, y, width, height, color, isPlayer }) {
           backgroundColor: color,
           borderColor: dark,
         },
-        isPlayer && styles.playerGlow,
+        isPlayer ? styles.playerShadow : styles.trafficShadow,
       ]}>
-      {/* roof / cabin */}
+      {/* roof / cabin panel */}
       <View
         style={[
-          styles.cabin,
-          { backgroundColor: dark, height: height * 0.34, top: height * 0.33 },
+          styles.roof,
+          { backgroundColor: roof, top: height * 0.28, height: height * 0.44 },
         ]}
       />
-      {/* windshield */}
+      {/* windshield (at the front) */}
       <View
         style={[
           styles.glass,
-          {
-            height: height * 0.16,
-            top: lightsTop ? height * 0.2 : height * 0.64,
-          },
+          { height: height * 0.13, top: frontTop ? height * 0.3 : height * 0.57 },
         ]}
       />
       {/* rear window */}
       <View
         style={[
           styles.glass,
-          {
-            height: height * 0.12,
-            opacity: 0.7,
-            top: lightsTop ? height * 0.66 : height * 0.22,
-          },
+          { height: height * 0.1, opacity: 0.75, top: frontTop ? height * 0.6 : height * 0.3 },
         ]}
       />
-      {/* headlights */}
-      <View
-        style={[
-          styles.lightRow,
-          { top: lightsTop ? height * 0.04 : height * 0.9 },
-        ]}>
-        <View style={[styles.light, { backgroundColor: isPlayer ? '#fff7cc' : '#ffe08a' }]} />
-        <View style={[styles.light, { backgroundColor: isPlayer ? '#fff7cc' : '#ffe08a' }]} />
+      {/* soft top highlight for simple shading */}
+      <View style={styles.highlight} pointerEvents="none" />
+      {/* headlights at the very front edge */}
+      <View style={[styles.lightRow, { top: frontTop ? height * 0.05 : height * 0.91 }]}>
+        <View style={[styles.light, { backgroundColor: isPlayer ? '#fff6d6' : '#ffe9a8' }]} />
+        <View style={[styles.light, { backgroundColor: isPlayer ? '#fff6d6' : '#ffe9a8' }]} />
       </View>
-      {/* wheels */}
-      <View style={[styles.wheel, { left: -2, top: height * 0.16 }]} />
-      <View style={[styles.wheel, { right: -2, top: height * 0.16 }]} />
-      <View style={[styles.wheel, { left: -2, top: height * 0.66 }]} />
-      <View style={[styles.wheel, { right: -2, top: height * 0.66 }]} />
+      {/* side mirrors */}
+      <View style={[styles.mirror, { left: -3, top: frontTop ? height * 0.26 : height * 0.66 }]} />
+      <View style={[styles.mirror, { right: -3, top: frontTop ? height * 0.26 : height * 0.66 }]} />
     </View>
   );
 }
@@ -84,46 +77,62 @@ function CarBase({ x, y, width, height, color, isPlayer }) {
 const styles = StyleSheet.create({
   car: {
     position: 'absolute',
-    borderRadius: 11,
-    borderWidth: 2,
+    borderRadius: 14,
+    borderWidth: 1.5,
     alignItems: 'center',
+    overflow: 'visible',
   },
-  playerGlow: {
-    shadowColor: COLORS.player,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.9,
-    shadowRadius: 12,
-    elevation: 14,
+  playerShadow: {
+    shadowColor: '#0b1d3a',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 10,
   },
-  cabin: {
+  trafficShadow: {
+    shadowColor: '#0b1d3a',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+    elevation: 6,
+  },
+  roof: {
     position: 'absolute',
-    width: '78%',
-    borderRadius: 6,
-    opacity: 0.55,
+    width: '72%',
+    borderRadius: 8,
   },
   glass: {
     position: 'absolute',
-    width: '62%',
+    width: '56%',
     backgroundColor: COLORS.glass,
-    borderRadius: 4,
+    borderRadius: 5,
+  },
+  highlight: {
+    position: 'absolute',
+    top: 2,
+    left: '14%',
+    width: '34%',
+    height: '40%',
+    borderRadius: 10,
+    backgroundColor: 'rgba(255,255,255,0.18)',
   },
   lightRow: {
     position: 'absolute',
-    width: '80%',
+    width: '74%',
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   light: {
-    width: '34%',
-    height: 6,
+    width: '32%',
+    height: 5,
     borderRadius: 3,
   },
-  wheel: {
+  mirror: {
     position: 'absolute',
     width: 5,
-    height: '18%',
-    borderRadius: 3,
-    backgroundColor: '#0a0a0e',
+    height: '9%',
+    borderRadius: 2,
+    backgroundColor: 'rgba(0,0,0,0.25)',
   },
 });
 

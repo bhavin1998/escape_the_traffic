@@ -46,9 +46,17 @@ export const CONFIG = {
   speedRamp: 5.0e-6, // added per ms elapsed -> reaches ~max around 2 min
   maxSpeed: 0.98, // hard cap on scroll speed
 
-  spawnBase: 940, // ms between traffic waves at the start
-  spawnMin: 430, // fastest spawn cadence late game
-  spawnDecay: 0.0043, // ms removed from interval per ms elapsed
+  // All traffic descends (relative to the player) at the SAME fraction of the
+  // world speed. Uniform speed is what makes the game fair: rows never catch
+  // one another, so spacing is preserved and cars can never overlap. It reads
+  // as "you are overtaking slower cars".
+  trafficRelSpeed: 0.34,
+
+  // Vertical gap between successive traffic rows, in car-heights. A new row only
+  // spawns once the previous one has descended this far, so on-screen density is
+  // constant regardless of world speed. Tightens with difficulty.
+  gapCarsEasy: 2.4,
+  gapCarsHard: 1.5,
 
   scoreDivisor: 9, // distance px per +1 score point
   warmupMs: 18000, // gentler patterns for the first ~18s

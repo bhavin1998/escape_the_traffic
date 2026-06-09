@@ -6,7 +6,7 @@ import { PlayerCar, TrafficCar } from './renderers/Car';
 
 let nextId = 1;
 
-export function makeTrafficCar(lane, y, speedFactor) {
+export function makeTrafficCar(lane, y) {
   const color =
     COLORS.trafficColors[Math.floor(Math.random() * COLORS.trafficColors.length)];
   return {
@@ -17,7 +17,6 @@ export function makeTrafficCar(lane, y, speedFactor) {
     y,
     width: LAYOUT.carWidth,
     height: LAYOUT.carHeight,
-    speedFactor, // fraction of world speed the car drives forward (0..1)
     color,
     renderer: TrafficCar,
   };
@@ -35,7 +34,9 @@ export function setupEntities() {
       speed: CONFIG.baseSpeed,
       distance: 0,
       score: 0,
-      spawnTimer: 650,
+      // Lane index of the guaranteed-open corridor. It shifts by at most one
+      // lane per row (see Spawner), so the safe path is always reachable.
+      corridor: startLane,
       stripeOffset: 0,
       dead: false,
     },

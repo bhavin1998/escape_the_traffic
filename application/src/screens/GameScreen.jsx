@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   hudSpeed: { color: COLORS.accent2, fontSize: 18, fontWeight: '800' },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(4,6,18,0.72)',
+    backgroundColor: 'rgba(11,22,45,0.45)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
@@ -180,8 +180,6 @@ const styles = StyleSheet.create({
     fontSize: 34,
     fontWeight: '900',
     letterSpacing: 2,
-    textShadowColor: COLORS.accent,
-    textShadowRadius: 14,
   },
   newBest: { color: COLORS.gold, fontWeight: '900', letterSpacing: 2, marginTop: 4 },
   scoreRow: { flexDirection: 'row', gap: 16, marginVertical: 18 },

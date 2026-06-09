@@ -21,8 +21,8 @@ export default function Button({ title, onPress, variant = 'primary', style }) {
 }
 
 const VARIANTS = {
-  primary: { bg: COLORS.player, fg: '#04130a', border: COLORS.playerDark },
-  secondary: { bg: COLORS.panelSoft, fg: COLORS.text, border: COLORS.accent2 },
+  primary: { bg: COLORS.player, fg: '#ffffff', border: COLORS.playerDark },
+  secondary: { bg: '#ffffff', fg: COLORS.text, border: COLORS.accent2 },
   ghost: { bg: 'transparent', fg: COLORS.textDim, border: 'transparent' },
 };
 
